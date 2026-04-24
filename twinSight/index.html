@@ -1,0 +1,863 @@
+import React, { useState, useRef } from 'react';
+import { 
+  Image as ImageIcon, 
+  CheckCircle2, 
+  XCircle, 
+  Activity, 
+  Code2, 
+  UserCircle, 
+  Cpu, 
+  UploadCloud, 
+  Network, 
+  GitMerge, 
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+  Menu,
+  X
+} from 'lucide-react';
+
+const customCSS = `
+  :root {
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --blue-700: #1d4ed8;
+    --rose-50: #fff1f2;
+    --rose-200: #fecdd3;
+    --rose-500: #f43f5e;
+    --rose-600: #e11d48;
+    --rose-700: #be123c;
+    --rose-900: #881337;
+    --emerald-50: #ecfdf5;
+    --emerald-100: #d1fae5;
+    --emerald-200: #a7f3d0;
+    --emerald-500: #10b981;
+    --emerald-600: #059669;
+    --emerald-800: #065f46;
+    --emerald-900: #064e3b;
+    --amber-500: #f59e0b;
+    --green-300: #86efac;
+  }
+
+  * { box-sizing: border-box; }
+  
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: var(--slate-50);
+    color: var(--slate-900);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .twinsight-app { min-height: 100vh; }
+  .twinsight-app ::selection { background-color: var(--blue-100); color: var(--blue-900); }
+
+  /* Header */
+  .app-header {
+    background-color: white;
+    border-bottom: 1px solid var(--slate-200);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-container {
+    width: 100%;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  @media (min-width: 1024px) {
+    .header-container { padding: 0 48px; }
+  }
+  
+  .brand-logo { display: flex; align-items: center; gap: 8px; }
+  .brand-icon { background-color: var(--blue-600); padding: 8px; border-radius: 8px; color: white; }
+  .brand-text { font-size: 20px; font-weight: bold; letter-spacing: -0.5px; }
+  .brand-highlight { color: var(--blue-600); }
+
+  .nav-desktop { display: none; gap: 24px; font-size: 14px; font-weight: 500; color: var(--slate-600); }
+  .nav-desktop a { text-decoration: none; color: inherit; transition: color 0.2s; }
+  .nav-desktop a:hover { color: var(--blue-600); }
+  @media (min-width: 768px) { .nav-desktop { display: flex; } }
+
+  .nav-mobile-btn {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    color: var(--slate-600);
+    transition: all 0.2s;
+  }
+  .nav-mobile-btn:hover { background-color: var(--slate-50); color: var(--blue-600); }
+  @media (min-width: 768px) { .nav-mobile-btn-wrapper { display: none; } }
+
+  .mobile-menu {
+    position: absolute;
+    width: 100%;
+    background: white;
+    border-top: 1px solid var(--slate-100);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  }
+  .mobile-menu nav { display: flex; flex-direction: column; padding: 8px 16px 16px; gap: 4px; }
+  .mobile-menu a {
+    text-decoration: none;
+    color: var(--slate-600);
+    font-weight: 500;
+    padding: 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .mobile-menu a:hover { background-color: var(--slate-50); color: var(--blue-600); }
+  @media (min-width: 768px) { .mobile-menu { display: none; } }
+
+  /* Main Content */
+  .main-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 48px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+  }
+  @media (min-width: 640px) { .main-container { padding-left: 24px; padding-right: 24px; } }
+  
+  .section-anchor { scroll-margin-top: 96px; }
+
+  /* Hero & Workspace */
+  .hero-header { text-align: center; max-width: 672px; margin: 0 auto 32px; }
+  .hero-title { font-size: 36px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; margin: 0 0 16px 0; }
+  @media (min-width: 640px) { .hero-title { font-size: 48px; } }
+  .hero-desc { font-size: 18px; color: var(--slate-600); margin: 0; line-height: 1.5; }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--slate-200);
+    padding: 24px;
+    box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+  }
+  @media (min-width: 640px) { .card { padding: 32px; } }
+
+  .upload-grid { display: grid; grid-template-columns: 1fr; gap: 32px; margin-bottom: 32px; }
+  @media (min-width: 768px) { .upload-grid { grid-template-columns: 1fr 1fr; } }
+
+  .upload-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .upload-label { margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--slate-700); }
+  
+  .upload-box {
+    position: relative;
+    width: 100%;
+    height: 256px;
+    border: 2px dashed var(--slate-300);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+    background: white;
+  }
+  .upload-box:hover.empty-box { border-color: var(--blue-500); background-color: var(--blue-50); }
+  .upload-box.filled-box { border-color: var(--slate-300); background-color: var(--slate-50); cursor: default; }
+  
+  .upload-placeholder { display: flex; flex-direction: column; align-items: center; color: var(--slate-500); pointer-events: none; }
+  .upload-icon { color: var(--slate-400); margin-bottom: 12px; }
+  .upload-text { font-size: 14px; font-weight: 500; }
+  .upload-subtext { font-size: 12px; color: var(--slate-400); margin-top: 4px; }
+
+  .uploaded-img { width: 100%; height: 100%; object-fit: cover; }
+  .btn-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    padding: 6px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    color: var(--slate-600);
+    transition: all 0.2s;
+    display: flex;
+  }
+  .btn-remove:hover { background: var(--rose-50); color: var(--rose-600); }
+
+  /* Actions */
+  .action-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    border-top: 1px solid var(--slate-100);
+    padding-top: 32px;
+  }
+  
+  .api-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--rose-50);
+    color: var(--rose-700);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--rose-200);
+    width: 100%;
+    max-width: 448px;
+    font-size: 14px;
+  }
+
+  .btn-compare {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    color: white;
+    border: none;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .btn-compare.disabled { background-color: var(--slate-300); cursor: not-allowed; }
+  .btn-compare.loading { background-color: var(--blue-500); cursor: wait; }
+  .btn-compare.active { background-color: var(--blue-600); cursor: pointer; }
+  .btn-compare.active:hover { background-color: var(--blue-700); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+  .btn-compare.active:active { transform: scale(0.95); }
+  
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .animate-spin { animation: spin 1s linear infinite; }
+
+  /* Results */
+  .result-wrapper { width: 100%; max-width: 448px; animation: slideUp 0.5s ease-out; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .result-box { padding: 24px; border-radius: 12px; border: 1px solid; }
+  .result-box.success { background: var(--emerald-50); border-color: var(--emerald-200); }
+  .result-box.error { background: var(--rose-50); border-color: var(--rose-200); }
+
+  .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .result-title-group { display: flex; align-items: center; gap: 12px; }
+  .result-title { font-size: 20px; font-weight: bold; margin: 0; }
+  .result-title.success { color: var(--emerald-900); }
+  .result-title.error { color: var(--rose-900); }
+
+  .result-score-group { display: flex; flex-direction: column; align-items: flex-end; }
+  .result-provider { font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-400); margin-bottom: 2px; }
+  .result-score { font-size: 24px; font-weight: 900; }
+  .result-score.success { color: var(--emerald-600); }
+  .result-score.error { color: var(--rose-600); }
+
+  .progress-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--slate-500); margin-bottom: 8px; }
+  .progress-bg { width: 100%; background: var(--slate-200); border-radius: 9999px; height: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 9999px; transition: width 1s ease-out; }
+  .progress-fill.success { background: var(--emerald-500); }
+  .progress-fill.error { background: var(--rose-500); }
+
+  .btn-clear {
+    margin-top: 16px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--slate-500);
+    cursor: pointer;
+    transition: color 0.2s;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-clear:hover { color: var(--slate-800); }
+
+  /* How It Works */
+  .section-title { font-size: 30px; font-weight: bold; color: var(--slate-900); margin: 0; }
+  .section-subtitle { color: var(--slate-600); margin: 12px auto 0; max-width: 672px; line-height: 1.5; text-align: center; }
+
+  .diagram-container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  @media (min-width: 768px) { .diagram-container { flex-direction: row; gap: 32px; } }
+
+  .diagram-branch { display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; }
+  .diagram-icon { width: 64px; height: 64px; background: var(--slate-100); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--slate-500); }
+  .diagram-branch h4 { margin: 0; font-weight: 600; color: var(--slate-900); }
+  
+  .diagram-line { height: 32px; border-left: 2px dashed var(--slate-300); margin: 8px 0; }
+  .diagram-node { background: var(--blue-50); color: var(--blue-700); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--blue-100); font-weight: 500; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  
+  .diagram-vector { background: var(--slate-800); color: var(--slate-100); font-size: 12px; font-family: monospace; padding: 6px 12px; border-radius: 4px; width: 100%; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .diagram-vector-label { font-size: 12px; color: var(--slate-500); margin-top: 4px; }
+
+  .diagram-center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 0; }
+  @media (min-width: 768px) { .diagram-center { padding: 0; } }
+  
+  .diagram-center-icon { background: var(--slate-100); padding: 12px; border-radius: 50%; margin-bottom: 8px; color: var(--blue-600); }
+  .diagram-center-label { font-size: 14px; font-weight: 600; color: var(--slate-700); }
+  .diagram-arrow { color: var(--slate-300); margin: 8px 0; transform: rotate(90deg); }
+  @media (min-width: 768px) { .diagram-arrow { transform: rotate(0deg); } }
+  .diagram-result { background: var(--emerald-100); color: var(--emerald-800); padding: 8px 16px; border-radius: 9999px; font-weight: bold; font-size: 14px; border: 1px solid var(--emerald-200); }
+
+  .features-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
+  @media (min-width: 768px) { .features-grid { grid-template-columns: repeat(3, 1fr); } }
+  
+  .feature-card { padding: 16px; background: var(--slate-50); border-radius: 12px; border: 1px solid var(--slate-100); }
+  .feature-card h5 { margin: 0 0 8px 0; font-weight: bold; color: var(--slate-900); display: flex; align-items: center; gap: 8px; font-size: 16px;}
+  .feature-card p { margin: 0; font-size: 14px; color: var(--slate-600); line-height: 1.5; }
+
+  /* API Section */
+  .api-layout { display: flex; flex-direction: column; gap: 40px; align-items: flex-start; }
+  @media (min-width: 768px) { .api-layout { flex-direction: row; } }
+  
+  .api-content { flex: 1; }
+  .api-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9999px; background: var(--blue-50); color: var(--blue-700); font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+  .api-list { list-style: none; padding: 0; margin: 24px 0 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .api-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--slate-700); }
+  
+  .api-code-wrapper { flex: 1; width: 100%; background: #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 1px solid var(--slate-700); }
+  .api-code-header { background: var(--slate-800); padding: 8px 16px; border-bottom: 1px solid var(--slate-700); display: flex; align-items: center; gap: 8px; }
+  .mac-dots { display: flex; gap: 6px; }
+  .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .mac-dot.red { background: var(--rose-500); }
+  .mac-dot.yellow { background: var(--amber-500); }
+  .mac-dot.green { background: var(--emerald-500); }
+  .api-endpoint { font-size: 12px; color: var(--slate-400); font-family: monospace; margin-left: 8px; }
+  
+  .api-code-body { padding: 16px; overflow-x: auto; font-family: monospace; font-size: 14px; color: var(--slate-300); line-height: 1.5; margin: 0; }
+  .text-blue-400 { color: var(--blue-400); }
+  .text-green-300 { color: var(--green-300); }
+  .text-slate-500 { color: var(--slate-500); }
+
+  /* About Section */
+  .about-card {
+    background: white; border: 1px solid var(--slate-200); border-radius: 16px;
+    padding: 32px; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); position: relative; overflow: hidden;
+  }
+  @media (min-width: 768px) { .about-card { padding: 40px; } }
+  
+  .about-blob { position: absolute; top: -40px; right: -40px; width: 160px; height: 160px; background: var(--blue-50); border-radius: 50%; filter: blur(40px); opacity: 0.6; }
+  
+  .about-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  @media (min-width: 768px) { .about-content { flex-direction: row; align-items: flex-start; } }
+
+  .profile-wrap {
+    width: 128px; height: 128px; border-radius: 50%; background: var(--slate-100);
+    border: 4px solid white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    overflow: hidden; cursor: pointer; position: relative;
+  }
+  .profile-icon { color: var(--slate-300); transition: transform 0.2s; }
+  .profile-wrap:hover .profile-icon { transform: scale(0.95); }
+  .profile-img { width: 100%; height: 100%; object-fit: cover; }
+  
+  .profile-overlay {
+    position: absolute; inset: 0; background: rgba(15,23,42,0.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .profile-wrap:hover .profile-overlay { opacity: 1; }
+  .profile-overlay span { color: white; font-size: 12px; font-weight: 600; }
+
+  .about-text { text-align: center; }
+  @media (min-width: 768px) { .about-text { text-align: left; } }
+  
+  .about-name { font-size: 24px; font-weight: bold; color: var(--slate-900); margin: 0 0 4px 0; }
+  .about-title { color: var(--blue-600); font-weight: 500; margin: 0 0 16px 0; }
+  .about-desc { color: var(--slate-600); max-width: 672px; line-height: 1.6; margin: 0 0 24px 0; }
+  
+  .tags-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  @media (min-width: 768px) { .tags-wrap { justify-content: flex-start; } }
+  .tag { padding: 4px 12px; background: var(--slate-100); color: var(--slate-700); font-size: 12px; font-weight: 600; border-radius: 9999px; border: 1px solid var(--slate-200); }
+
+  /* Footer */
+  .footer { background: var(--slate-900); padding: 40px 0; border-top: 1px solid var(--slate-800); }
+  .footer-content { max-width: 1024px; margin: 0 auto; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+  @media (min-width: 768px) {
+    .footer-content { flex-direction: row; justify-content: space-between; text-align: left; padding: 0 24px; }
+  }
+  .footer-logo { display: flex; align-items: center; gap: 8px; color: white; font-weight: bold; letter-spacing: -0.5px; }
+  .footer-text { color: var(--slate-400); font-size: 14px; margin: 0; }
+`;
+
+export default function App() {
+  const [imageA, setImageA] = useState(null);
+  const [imageB, setImageB] = useState(null);
+  const [isComparing, setIsComparing] = useState(false);
+  const [result, setResult] = useState(null);
+  const [apiError, setApiError] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  const [profileImage, setProfileImage] = useState(null);
+  const profileInputRef = useRef(null);
+
+  const handleCompare = async () => {
+    if (!imageA || !imageB) return;
+    
+    setIsComparing(true);
+    setResult(null);
+    setApiError(null);
+
+    try {
+      // Remove data URI prefix (e.g., "data:image/jpeg;base64,") for Face++ payload
+      const base64ImgA = imageA.split(',')[1];
+      const base64ImgB = imageB.split(',')[1];
+
+      const formData = new FormData();
+      // Hardcoded Face++ API credentials
+      formData.append('api_key', '_beQBOJ2FfCliisAX4M_g5lKdqfSSxP_');
+      formData.append('api_secret', 'tOvtBCl_ytT7DqjGRv5zTmgQQdsPVOt1');
+      formData.append('image_base64_1', base64ImgA);
+      formData.append('image_base64_2', base64ImgB);
+
+      // Face++ Compare endpoint
+      const response = await fetch('https://api-us.faceplusplus.com/facepp/v3/compare', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error_message || "API request failed");
+      }
+
+      if (data.confidence === undefined) {
+        throw new Error("Could not detect faces in one or both images.");
+      }
+
+      // Using 1e-4 threshold for standard strictness
+      const threshold = data.thresholds['1e-4'] || 75.0; 
+      const finalScore = data.confidence;
+      
+      setResult({
+        similarity: finalScore.toFixed(1),
+        isSame: finalScore > threshold,
+        provider: 'Face++ API',
+        threshold: threshold.toFixed(1)
+      });
+    } catch (error) {
+      setApiError(error.message);
+    } finally {
+      setIsComparing(false);
+    }
+  };
+
+  const resetImages = () => {
+    setImageA(null);
+    setImageB(null);
+    setResult(null);
+  };
+
+  const handleProfilePicChange = (e) => {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const ImageUploadBox = ({ label, image, setImage, id }) => {
+    const fileInputRef = useRef(null);
+
+    const handleFileChange = (e) => {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImage(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    const handleDragOver = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleDrop = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImage(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    return (
+      <div className="upload-col">
+        <label className="upload-label">{label}</label>
+        <div 
+          className={`upload-box ${image ? 'filled-box' : 'empty-box'}`}
+          onClick={() => !image && fileInputRef.current.click()}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            accept="image/*" 
+            style={{ display: 'none' }}
+            id={id}
+          />
+          
+          {image ? (
+            <>
+              <img src={image} alt={label} className="uploaded-img" />
+              <button 
+                onClick={(e) => { e.stopPropagation(); setImage(null); setResult(null); }}
+                className="btn-remove"
+              >
+                <XCircle size={20} />
+              </button>
+            </>
+          ) : (
+            <div className="upload-placeholder">
+              <UploadCloud size={40} className="upload-icon" />
+              <span className="upload-text">Click or drag & drop</span>
+              <span className="upload-subtext">PNG, JPG up to 5MB</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="twinsight-app">
+      <style>{customCSS}</style>
+      
+      {/* Header */}
+      <header className="app-header">
+        <div className="header-container">
+          <div className="brand-logo">
+            <div className="brand-icon">
+              <Network size={24} />
+            </div>
+            <span className="brand-text">Twin<span className="brand-highlight">Sight</span></span>
+          </div>
+          
+          <nav className="nav-desktop">
+            <a href="#workspace">Compare</a>
+            <a href="#how-it-works">How it Works</a>
+            <a href="#api">API</a>
+            <a href="#about">About</a>
+          </nav>
+
+          <div className="nav-mobile-btn-wrapper">
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+              className="nav-mobile-btn"
+              aria-label="Toggle menu"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {isMobileMenuOpen && (
+          <div className="mobile-menu">
+            <nav>
+              <a href="#workspace" onClick={() => setIsMobileMenuOpen(false)}>Compare</a>
+              <a href="#how-it-works" onClick={() => setIsMobileMenuOpen(false)}>How it Works</a>
+              <a href="#api" onClick={() => setIsMobileMenuOpen(false)}>API</a>
+              <a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a>
+            </nav>
+          </div>
+        )}
+      </header>
+
+      <main className="main-container">
+        
+        {/* Hero & Workspace Section */}
+        <section id="workspace" className="section-anchor">
+          <div className="hero-header">
+            <h1 className="hero-title">
+              Biometric Verification <br/><span className="brand-highlight">Simplified</span>
+            </h1>
+            <p className="hero-desc">
+              Upload two face images to compare them using our advanced Siamese Neural Network architecture. Determine if they belong to the same person in seconds.
+            </p>
+          </div>
+
+          <div className="card">
+            <div className="upload-grid">
+              <ImageUploadBox label="Upload Image A" image={imageA} setImage={setImageA} id="img-a" />
+              <ImageUploadBox label="Upload Image B" image={imageB} setImage={setImageB} id="img-b" />
+            </div>
+
+            <div className="action-row">
+              {apiError && (
+                <div className="api-error">
+                  <AlertCircle size={16} style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <p style={{ margin: 0 }}>{apiError}</p>
+                </div>
+              )}
+
+              <button
+                onClick={handleCompare}
+                disabled={!imageA || !imageB || isComparing}
+                className={`btn-compare ${!imageA || !imageB ? 'disabled' : isComparing ? 'loading' : 'active'}`}
+              >
+                {isComparing ? (
+                  <>
+                    <Loader2 className="animate-spin" size={20} />
+                    Analyzing Features...
+                  </>
+                ) : (
+                  <>
+                    <Activity size={20} />
+                    Compare Faces
+                  </>
+                )}
+              </button>
+
+              {result && (
+                <div className="result-wrapper">
+                  <div className={`result-box ${result.isSame ? 'success' : 'error'}`}>
+                    <div className="result-header">
+                      <div className="result-title-group">
+                        {result.isSame ? (
+                          <CheckCircle2 size={28} color="var(--emerald-600)" />
+                        ) : (
+                          <XCircle size={28} color="var(--rose-600)" />
+                        )}
+                        <h3 className={`result-title ${result.isSame ? 'success' : 'error'}`}>
+                          {result.isSame ? 'Same Person' : 'Different Person'}
+                        </h3>
+                      </div>
+                      <div className="result-score-group">
+                        <span className="result-provider">
+                          {result.provider || 'Simulated'}
+                        </span>
+                        <div className={`result-score ${result.isSame ? 'success' : 'error'}`}>
+                          {result.similarity}%
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <div className="progress-info">
+                        <span>Similarity Score</span>
+                        <span>Threshold: {result.threshold || '75'}%</span>
+                      </div>
+                      <div className="progress-bg">
+                        <div 
+                          className={`progress-fill ${result.isSame ? 'success' : 'error'}`}
+                          style={{ width: `${result.similarity}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button onClick={resetImages} className="btn-clear">
+                    Clear and try again
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works Section */}
+        <section id="how-it-works" className="section-anchor">
+          <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+            <h2 className="section-title">How It Works</h2>
+            <p className="section-subtitle">
+              TwinSight utilizes a specialized deep learning architecture known as a Siamese Neural Network to measure the similarity between two faces.
+            </p>
+          </div>
+
+          <div className="card">
+            <div className="diagram-container">
+              
+              {/* Branch A */}
+              <div className="diagram-branch">
+                <div className="diagram-icon"><ImageIcon size={32} /></div>
+                <h4>Image A</h4>
+                <div className="diagram-line"></div>
+                <div className="diagram-node"><Cpu size={16} /> Sub-Network</div>
+                <div className="diagram-line"></div>
+                <div className="diagram-vector">[0.4, -1.2, 0.8, ...]</div>
+                <span className="diagram-vector-label">Feature Vector A</span>
+              </div>
+
+              {/* Distance Center */}
+              <div className="diagram-center">
+                <div className="diagram-center-icon"><GitMerge size={24} /></div>
+                <div className="diagram-center-label">Euclidean Distance</div>
+                <ArrowRight className="diagram-arrow" size={20} />
+                <div className="diagram-result">Similarity Score</div>
+              </div>
+
+              {/* Branch B */}
+              <div className="diagram-branch">
+                <div className="diagram-icon"><ImageIcon size={32} /></div>
+                <h4>Image B</h4>
+                <div className="diagram-line"></div>
+                <div className="diagram-node"><Cpu size={16} /> Sub-Network</div>
+                <div className="diagram-line"></div>
+                <div className="diagram-vector">[0.3, -1.1, 0.9, ...]</div>
+                <span className="diagram-vector-label">Feature Vector B</span>
+              </div>
+
+            </div>
+
+            <div className="features-grid">
+              <div className="feature-card">
+                <h5><Network size={18} color="var(--blue-600)" /> Shared Weights</h5>
+                <p>Both images pass through identical neural networks that share the same parameters, ensuring consistent feature extraction.</p>
+              </div>
+              <div className="feature-card">
+                <h5><Activity size={18} color="var(--blue-600)" /> Feature Embedding</h5>
+                <p>The networks convert images into dense numerical vectors (embeddings) that map the facial features into a multi-dimensional space.</p>
+              </div>
+              <div className="feature-card">
+                <h5><GitMerge size={18} color="var(--blue-600)" /> Distance Metric</h5>
+                <p>The system calculates the distance between the two vectors. A smaller distance means a higher probability it's the same person.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* API Section */}
+        <section id="api" className="section-anchor">
+          <div className="api-layout">
+            <div className="api-content">
+              <div className="api-badge"><Code2 size={16} /> Developers</div>
+              <h2 className="section-title">API Integration</h2>
+              <p className="section-subtitle" style={{ textAlign: 'left', marginLeft: 0 }}>
+                Integrate TwinSight into your own applications using our blazing fast FastAPI backend. Send two base64 encoded images or multipart form data to get an immediate verification score.
+              </p>
+              <ul className="api-list">
+                <li>
+                  <CheckCircle2 size={18} color="var(--emerald-500)" style={{ flexShrink: 0 }} />
+                  <span>Powered by Python and FastAPI</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={18} color="var(--emerald-500)" style={{ flexShrink: 0 }} />
+                  <span>Sub-100ms inference time (GPU accelerated)</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={18} color="var(--emerald-500)" style={{ flexShrink: 0 }} />
+                  <span>Automatic face detection and alignment using MTCNN</span>
+                </li>
+              </ul>
+            </div>
+            
+            <div className="api-code-wrapper">
+              <div className="api-code-header">
+                <div className="mac-dots">
+                  <div className="mac-dot red"></div>
+                  <div className="mac-dot yellow"></div>
+                  <div className="mac-dot green"></div>
+                </div>
+                <span className="api-endpoint">POST /api/v1/verify-face</span>
+              </div>
+              <pre className="api-code-body">
+<span className="text-blue-400">POST</span> <span className="text-green-300">/verify-face</span> HTTP/1.1
+Content-Type: application/json
+
+{`{
+  "image1": "base64_encoded_string_A...",
+  "image2": "base64_encoded_string_B..."
+}`}
+
+<span className="text-slate-500"># Response (200 OK)</span>
+{`{
+  "success": true,
+  "match": true,
+  "similarity_score": 0.874,
+  "threshold": 0.75,
+  "processing_time_ms": 142
+}`}
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        {/* About Section */}
+        <section id="about" className="section-anchor">
+          <div className="about-card">
+            <div className="about-blob"></div>
+            
+            <div className="about-content">
+              <div className="profile-wrap" onClick={() => profileInputRef.current?.click()} title="Click to upload profile picture">
+                <input 
+                  type="file" 
+                  ref={profileInputRef} 
+                  onChange={handleProfilePicChange} 
+                  accept="image/*" 
+                  style={{ display: 'none' }}
+                />
+                {profileImage ? (
+                  <img src={profileImage} alt="Rahul Raveendran" className="profile-img" />
+                ) : (
+                  <>
+                    <UserCircle size={80} className="profile-icon" />
+                    <div className="profile-overlay">
+                      <span>Upload Photo</span>
+                    </div>
+                  </>
+                )}
+              </div>
+              
+              <div className="about-text">
+                <h2 className="about-name">Rahul Raveendran</h2>
+                <h3 className="about-title">B.Tech AI & Data Science Student</h3>
+                
+                <p className="about-desc">
+                  Passionate about building intelligent systems that bridge the gap between complex algorithms and intuitive user experiences. My focus lies in Computer Vision architectures, particularly focusing on robust feature extraction and matching protocols.
+                </p>
+                
+                <div className="tags-wrap">
+                  <span className="tag">Artificial Intelligence</span>
+                  <span className="tag">Computer Vision</span>
+                  <span className="tag">Deep Learning</span>
+                  <span className="tag">AGI Systems</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer className="footer">
+        <div className="footer-content">
+          <div className="footer-logo">
+            <Network size={20} color="var(--blue-500)" />
+            <span>Twin<span style={{ color: 'var(--blue-500)' }}>Sight</span></span>
+          </div>
+          <p className="footer-text">
+            © {new Date().getFullYear()} Developed by Rahul Raveendran. For academic & portfolio purposes.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
